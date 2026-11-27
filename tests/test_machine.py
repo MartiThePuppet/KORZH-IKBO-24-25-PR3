@@ -22,6 +22,12 @@ class MachineTests(unittest.TestCase):
         self.assertEqual(machine.memory[40:43], machine.memory[20:23])
         self.assertEqual(machine.stack, [])
 
+    def test_bswap(self):
+        machine = run_example("bswap.csv")
+        self.assertEqual(machine.memory[725], 0x12345678)
+        self.assertEqual(machine.memory[114], 0x78563412)
+        self.assertEqual(machine.stack, [])
+
     def test_invalid_binary(self):
         for data in (b"\x00", b"\x07", b"\x84", b"\x04"):
             with self.subTest(data=data), self.assertRaises(ValueError):

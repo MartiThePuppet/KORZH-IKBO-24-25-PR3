@@ -1,7 +1,7 @@
 """Stack machine with separate instruction and data memory."""
 
 from .codec import decode
-from .isa import Instruction, Opcode
+from .isa import BYTE_ORDER, WORD_BYTES, Instruction, Opcode
 
 ADDRESS_BITS = 13
 MEMORY_SIZE = 1 << ADDRESS_BITS
@@ -46,8 +46,15 @@ class Machine:
             address = self._pop()
             validate_address(address)
             self.memory[address] = value
-        else:
-            raise ValueError(f"Команда {opcode.name} ещё не реализована")
+        elif opcode == Opcode.BSWAP:
+            self._swap(*instruction.operands)
+
+    def _swap(self, source: int, offset: int) -> None:
+        destination = self._pop() + offset
+        validate_address(source)
+        validate_address(destination)
+        data = self.memory[source].to_bytes(WORD_BYTES, BYTE_ORDER)
+        self.memory[destination] = int.from_bytes(data[::-1], BYTE_ORDER)
 
 
 def validate_address(address: int) -> None:

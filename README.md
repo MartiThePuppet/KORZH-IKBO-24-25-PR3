@@ -57,3 +57,15 @@ address,value
 41,65535
 42,305419896
 ```
+
+## Операция `bswap`
+
+```powershell
+python -B -m src.uvm examples/bswap.csv output/bswap.bin
+python -B -m src.uvm.interpreter output/bswap.bin output/bswap.csv 114 114
+Get-Content output/bswap.csv
+```
+
+Команда читает `0x12345678` из ячейки 725, разворачивает порядок четырёх
+байтов и записывает `0x78563412` (2018915346) в ячейку `100 + 14 = 114`.
+Исходная ячейка не меняется.

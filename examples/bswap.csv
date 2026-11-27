@@ -1,0 +1,5 @@
+push,725
+push,0x12345678
+store
+push,100
+bswap,725,14
