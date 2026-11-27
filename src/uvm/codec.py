@@ -28,7 +28,8 @@ def decode(program: bytes, pc: int) -> tuple[Instruction, int]:
     try:
         opcode = Opcode(program[pc] & OPCODE_MASK)
     except (IndexError, ValueError) as exc:
-        raise ValueError(f"Неизвестная или отсутствующая команда: {pc}") from exc
+        message = f"Неизвестная или отсутствующая команда: {pc}"
+        raise ValueError(message) from exc
     size, widths = LAYOUT[opcode]
     end = pc + size
     if end > len(program):

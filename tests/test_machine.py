@@ -28,6 +28,21 @@ class MachineTests(unittest.TestCase):
         self.assertEqual(machine.memory[114], 0x78563412)
         self.assertEqual(machine.stack, [])
 
+    def test_vectors(self):
+        expected = {
+            "a": (0x78563412, 0x04030201, 0x44332211, 0xDDCCBBAA,
+                  0xEFBEADDE, 0x01000000, 0x00000001, 0xEFCDAB89),
+            "b": (0, 0xFFFFFFFF, 0x80, 0x80000000,
+                  0xFF, 0xFF000000, 0xFFFFFF7F, 0x7FFFFFFF),
+            "c": (0xAB0000AB, 0x01020201, 0xFF00FF00, 0x00FF00FF,
+                  0x00020100, 0xAABBCCFF, 0x12123434, 0x56341200),
+        }
+        for suffix, vector in expected.items():
+            with self.subTest(vector=suffix):
+                machine = run_example(f"vector-{suffix}.csv")
+                self.assertEqual(tuple(machine.memory[512:520]), vector)
+                self.assertEqual(machine.stack, [])
+
     def test_invalid_binary(self):
         for data in (b"\x00", b"\x07", b"\x84", b"\x04"):
             with self.subTest(data=data), self.assertRaises(ValueError):

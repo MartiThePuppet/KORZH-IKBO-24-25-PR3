@@ -39,9 +39,11 @@ class Instruction:
     def __post_init__(self) -> None:
         _, widths = LAYOUT[self.opcode]
         if len(self.operands) != len(widths):
-            raise ValueError(f"{self.opcode.name}: ожидается {len(widths)} полей")
+            message = f"{self.opcode.name}: ожидается {len(widths)} полей"
+            raise ValueError(message)
         for name, value, width in zip("BC", self.operands, widths):
-            if not MIN_FIELD <= value < (1 << width):
+            limit = 1 << width
+            if not MIN_FIELD <= value < limit:
                 raise ValueError(f"Поле {name} не помещается в {width} бит")
 
     def fields(self) -> str:
