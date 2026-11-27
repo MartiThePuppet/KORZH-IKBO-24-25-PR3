@@ -1,6 +1,10 @@
 """Pack instructions as little-endian byte sequences."""
 
-from .isa import BYTE_ORDER, LAYOUT, OPCODE_BITS, Instruction
+from .isa import (
+    BYTE_ORDER, LAYOUT, OPCODE_BITS, Instruction, Opcode,
+)
+
+OPCODE_MASK = (1 << OPCODE_BITS) - 1
 
 
 def encode(instruction: Instruction) -> bytes:
@@ -17,3 +21,23 @@ def encode(instruction: Instruction) -> bytes:
 def compile_program(instructions: list[Instruction]) -> bytes:
     """Concatenate the encoded instructions without a header."""
     return b"".join(map(encode, instructions))
+
+
+def decode(program: bytes, pc: int) -> tuple[Instruction, int]:
+    """Decode one instruction and return the next byte offset."""
+    try:
+        opcode = Opcode(program[pc] & OPCODE_MASK)
+    except (IndexError, ValueError) as exc:
+        raise ValueError(f"Неизвестная или отсутствующая команда: {pc}") from exc
+    size, widths = LAYOUT[opcode]
+    end = pc + size
+    if end > len(program):
+        raise ValueError(f"Неполная команда по адресу {pc}")
+    word = int.from_bytes(program[pc:end], BYTE_ORDER) >> OPCODE_BITS
+    operands = []
+    for width in widths:
+        operands.append(word & ((1 << width) - 1))
+        word >>= width
+    if word:
+        raise ValueError(f"Ненулевые резервные биты по адресу {pc}")
+    return Instruction(opcode, tuple(operands)), end

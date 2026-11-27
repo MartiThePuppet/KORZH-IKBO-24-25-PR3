@@ -1,0 +1,28 @@
+"""Exercise execution through the binary instruction format."""
+
+import unittest
+from pathlib import Path
+
+from src.uvm.assembler import assemble
+from src.uvm.codec import compile_program
+from src.uvm.machine import Machine
+
+
+def run_example(name: str) -> Machine:
+    """Assemble and run a CSV example on a fresh machine."""
+    machine = Machine()
+    machine.run(compile_program(assemble(Path("examples") / name)))
+    return machine
+
+
+class MachineTests(unittest.TestCase):
+    def test_copy_array(self):
+        machine = run_example("copy.csv")
+        self.assertEqual(machine.memory[20:23], [42, 65535, 0x12345678])
+        self.assertEqual(machine.memory[40:43], machine.memory[20:23])
+        self.assertEqual(machine.stack, [])
+
+    def test_invalid_binary(self):
+        for data in (b"\x00", b"\x07", b"\x84", b"\x04"):
+            with self.subTest(data=data), self.assertRaises(ValueError):
+                Machine().run(data)

@@ -37,3 +37,23 @@ python -B -m unittest discover -s tests -v
 
 На первом этапе `--test` выводил поля `A=7, B=707`, `A=2, B=90`,
 `A=4` и `A=5, B=725, C=14`.
+
+## Интерпретатор и копирование массива
+
+```powershell
+python -B -m src.uvm examples/copy.csv output/copy.bin
+python -B -m src.uvm.interpreter output/copy.bin output/copy.csv 40 42
+Get-Content output/copy.csv
+```
+
+Диапазон дампа задаётся включительно. Память команд — неизменяемые байты,
+память данных — 8192 ячейки, изначально заполненные нулями. Адреса вне
+памяти и чтение из пустого стека диагностируются как ошибки.
+`copy.csv` копирует три значения из ячеек 20–22 в ячейки 40–42:
+
+```csv
+address,value
+40,42
+41,65535
+42,305419896
+```
